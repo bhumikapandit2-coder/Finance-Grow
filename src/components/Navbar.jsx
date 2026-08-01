@@ -26,7 +26,10 @@ const Navbar = () => {
               Sign In
             </Link>
           ) : (
-            <Link to="/login" style={styles.loginBtn}>Logout</Link>
+            <Link to="/login" style={styles.loginBtn} onClick={() => {
+              localStorage.removeItem('loggedInUser');
+              localStorage.removeItem('userName');
+            }}>Logout</Link>
           )}
         </div>
       </div>

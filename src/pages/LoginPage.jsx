@@ -10,34 +10,62 @@ const LoginPage = () => {
   const navigate = useNavigate();
 
   const handleSubmit = (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    
-    let displayName = "User";
-    if (!isLogin && name) {
-      displayName = name;
-    } else if (email) {
-      displayName = email.split('@')[0];
-    }
-    
-    // Capitalize first letter
-    displayName = displayName.charAt(0).toUpperCase() + displayName.slice(1);
-    
-    localStorage.setItem('userName', displayName);
+  e.preventDefault();
+  setIsLoading(true);
 
-    setTimeout(() => {
+  const users = JSON.parse(localStorage.getItem("users")) || [];
+
+  if (isLogin) {
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = users.find((u) => u.email.toLowerCase() === normalizedEmail);
+
+    if (!user) {
       setIsLoading(false);
-      navigate('/dashboard');
-    }, 1500);
-  };
+      alert("Account not found. Please Sign Up first.");
+      return;
+    }
+
+    localStorage.setItem("userName", user.name);
+    localStorage.setItem("loggedInUser", JSON.stringify(user));
+
+    setIsLoading(false);
+    navigate("/dashboard");
+  } else {
+    // SIGNUP
+    const normalizedEmail = email.trim().toLowerCase();
+    const alreadyExists = users.some((u) => u.email.toLowerCase() === normalizedEmail);
+
+    if (alreadyExists) {
+      setIsLoading(false);
+      setIsLogin(true);
+      alert("Email already exists. Please Login.");
+      return;
+    }
+
+    const newUser = {
+      name: name.trim(),
+      email: normalizedEmail
+    };
+
+    users.push(newUser);
+
+    localStorage.setItem("users", JSON.stringify(users));
+
+    alert("Signup Successful. Please Login.");
+
+    setIsLoading(false);
+
+    setIsLogin(true);
+    setName("");
+    setEmail("");
+  }
+};
 
   const handleSocialLogin = (provider) => {
     setIsLoading(true);
     localStorage.setItem('userName', `${provider} User`);
-    setTimeout(() => {
-      setIsLoading(false);
-      navigate('/dashboard');
-    }, 1000);
+    setIsLoading(false);
+    navigate('/dashboard');
   };
 
   return (
@@ -121,7 +149,7 @@ const LoginPage = () => {
 
           <p style={styles.toggleText}>
             {isLogin ? "Don't have an account? " : "Already have an account? "}
-            <button onClick={() => setIsLogin(!isLogin)} style={styles.toggleBtn}>
+            <button type="button" onClick={() => setIsLogin(!isLogin)} style={styles.toggleBtn}>
               {isLogin ? 'Sign up' : 'Log in'}
             </button>
           </p>
@@ -284,12 +312,5 @@ const styles = {
     padding: 0,
   }
 };
-
-// Add keyframes dynamically for loader
-const styleSheet = document.createElement("style");
-styleSheet.innerText = `
-  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-`;
-document.head.appendChild(styleSheet);
 
 export default LoginPage;

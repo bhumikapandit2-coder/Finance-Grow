@@ -1,19 +1,39 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CreditCard, DollarSign, Activity, ArrowUpRight, ArrowDownRight, PieChart } from 'lucide-react';
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from 'recharts';
+
+const chartData = [
+  { name: 'Jan', value: 4000 },
+  { name: 'Feb', value: 3000 },
+  { name: 'Mar', value: 5000 },
+  { name: 'Apr', value: 4500 },
+  { name: 'May', value: 6000 },
+  { name: 'Jun', value: 5500 },
+  { name: 'Jul', value: 7000 },
+];
 
 const DashboardPage = () => {
-  // Start everything at 0 for a fresh user experience
-  const [balance, setBalance] = useState(0);
-  const [spending, setSpending] = useState(0);
-  const [investments, setInvestments] = useState(0);
-  const [subscriptions, setSubscriptions] = useState(0);
-  const [transactions, setTransactions] = useState([]);
+  const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+  const userName = localStorage.getItem('userName') || 'User';
+  const userKey = `financeData_${loggedInUser.email || userName}`;
+
+  const initData = JSON.parse(localStorage.getItem(userKey)) || {
+    balance: 0, spending: 0, investments: 0, subscriptions: 0, transactions: []
+  };
+
+  const [balance, setBalance] = useState(initData.balance);
+  const [spending, setSpending] = useState(initData.spending);
+  const [investments, setInvestments] = useState(initData.investments);
+  const [subscriptions, setSubscriptions] = useState(initData.subscriptions);
+  const [transactions, setTransactions] = useState(initData.transactions);
   
   const [modalConfig, setModalConfig] = useState({ isOpen: false, type: '', title: '' });
   const [amountInput, setAmountInput] = useState('');
 
-  // Retrieve the name from localStorage, default to 'User' if not found
-  const userName = localStorage.getItem('userName') || 'User';
+  useEffect(() => {
+    const data = { balance, spending, investments, subscriptions, transactions };
+    localStorage.setItem(userKey, JSON.stringify(data));
+  }, [balance, spending, investments, subscriptions, transactions, userKey]);
 
   const openModal = (type, title) => {
     setModalConfig({ isOpen: true, type, title });
@@ -117,20 +137,25 @@ const DashboardPage = () => {
         </div>
 
         {/* Main Content Area */}
-        <div style={styles.mainGrid}>
+        <div className="dashboard-main-grid" style={styles.mainGrid}>
           {/* Mock Chart Area */}
           <div className="glass-panel" style={styles.chartSection}>
             <h3 style={styles.sectionTitle}>Portfolio Performance</h3>
             <div style={styles.mockChart}>
-              <div style={styles.chartOverlay}>
-                Interactive charts would render here
-              </div>
-              {/* Simple CSS bars for visual effect */}
-              <div style={styles.bars}>
-                {[40, 60, 45, 70, 55, 80, 65, 90, 75, 100].map((h, i) => (
-                  <div key={i} style={{...styles.bar, height: `${h}%`}}></div>
-                ))}
-              </div>
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.8}/>
+                      <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <XAxis dataKey="name" stroke="var(--text-secondary)" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis stroke="var(--text-secondary)" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `₹${value}`} />
+                  <Tooltip contentStyle={{ backgroundColor: 'var(--bg-color)', border: '1px solid var(--glass-border)', borderRadius: '8px' }} />
+                  <Area type="monotone" dataKey="value" stroke="#10b981" fillOpacity={1} fill="url(#colorValue)" />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
           </div>
 
@@ -331,28 +356,6 @@ const styles = {
     position: 'relative',
     overflow: 'hidden',
   },
-  chartOverlay: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: 'translate(-50%, -50%)',
-    color: 'var(--text-secondary)',
-    background: 'var(--bg-color)',
-    padding: '0.5rem 1rem',
-    borderRadius: '20px',
-    border: '1px solid var(--glass-border)',
-    zIndex: 2,
-    fontSize: '0.9rem',
-  },
-  bars: {
-    display: 'flex',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    width: '100%',
-    height: '100%',
-    gap: '4px',
-    opacity: 0.3,
-  },
   bar: {
     flex: 1,
     background: 'linear-gradient(to top, var(--accent-color), rgba(16,185,129,0.1))',
@@ -460,21 +463,5 @@ const styles = {
     gap: '1rem',
   }
 };
-
-// Add media queries for responsive grid
-const styleSheet = document.createElement("style");
-styleSheet.innerText = `
-  @media (max-width: 900px) {
-    div[style*="grid-template-columns: 2fr 1fr"] {
-      grid-template-columns: 1fr !important;
-    }
-  }
-  input[type="number"]::-webkit-inner-spin-button,
-  input[type="number"]::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-`;
-document.head.appendChild(styleSheet);
 
 export default DashboardPage;
