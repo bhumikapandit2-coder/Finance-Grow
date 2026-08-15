@@ -3,7 +3,7 @@ import { Wallet, LogIn, LineChart } from 'lucide-react';
 
 const Navbar = () => {
   const location = useLocation();
-  const isDashboard = location.pathname === '/dashboard';
+  const isAuthenticated = !!localStorage.getItem('loggedInUser');
 
   return (
     <nav className="glass-panel" style={styles.navbar}>
@@ -16,20 +16,34 @@ const Navbar = () => {
         <div style={styles.links}>
           <Link to="/" style={styles.link}>Home</Link>
           <Link to="#features" style={styles.link}>Features</Link>
-          <Link to="/dashboard" style={styles.link}>
-            <LineChart size={18} style={{ marginRight: '8px' }} />
-            Dashboard
-          </Link>
-          {!isDashboard ? (
+          {isAuthenticated ? (
+            <>
+              <Link to="/dashboard" style={styles.link}>
+                <LineChart size={18} style={{ marginRight: '8px' }} />
+                Dashboard
+              </Link>
+              <Link to="/transactions" style={styles.link}>Transactions</Link>
+              <Link to="/budget" style={styles.link}>Budget</Link>
+            </>
+          ) : (
+            <Link to="/dashboard" style={styles.link}>
+              <LineChart size={18} style={{ marginRight: '8px' }} />
+              Dashboard
+            </Link>
+          )}
+          {!isAuthenticated ? (
             <Link to="/login" style={styles.loginBtn}>
               <LogIn size={18} style={{ marginRight: '8px' }} />
               Sign In
             </Link>
           ) : (
-            <Link to="/login" style={styles.loginBtn} onClick={() => {
-              localStorage.removeItem('loggedInUser');
-              localStorage.removeItem('userName');
-            }}>Logout</Link>
+            <div style={{display: 'flex', gap: '1rem'}}>
+              <Link to="/profile" style={styles.link}>Profile</Link>
+              <Link to="/login" style={styles.loginBtn} onClick={() => {
+                localStorage.removeItem('loggedInUser');
+                localStorage.removeItem('userName');
+              }}>Logout</Link>
+            </div>
           )}
         </div>
       </div>

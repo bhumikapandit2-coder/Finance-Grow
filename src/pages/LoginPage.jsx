@@ -28,8 +28,15 @@ const LoginPage = () => {
     localStorage.setItem("userName", user.name);
     localStorage.setItem("loggedInUser", JSON.stringify(user));
 
+    const userKey = `financeData_${user.email || user.name}`;
+    const financeData = JSON.parse(localStorage.getItem(userKey));
+
     setIsLoading(false);
-    navigate("/dashboard");
+    if (financeData && financeData.onboarded) {
+      navigate("/dashboard");
+    } else {
+      navigate("/onboarding");
+    }
   } else {
     // SIGNUP
     const normalizedEmail = email.trim().toLowerCase();
@@ -63,9 +70,19 @@ const LoginPage = () => {
 
   const handleSocialLogin = (provider) => {
     setIsLoading(true);
-    localStorage.setItem('userName', `${provider} User`);
+    const userName = `${provider} User`;
+    const userKey = `financeData_${userName}`;
+    const financeData = JSON.parse(localStorage.getItem(userKey));
+
+    localStorage.setItem('userName', userName);
+    localStorage.setItem('loggedInUser', JSON.stringify({ name: userName, email: '' }));
     setIsLoading(false);
-    navigate('/dashboard');
+    
+    if (financeData && financeData.onboarded) {
+      navigate('/dashboard');
+    } else {
+      navigate('/onboarding');
+    }
   };
 
   return (
